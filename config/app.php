@@ -98,7 +98,7 @@ return [
     'fallback_locale' => 'en',
 
     // Languages the mobile API can answer in (chosen per request via Accept-Language).
-    'api_locales' => ['en', 'es', 'fr', 'ru', 'ar', 'zh', 'ja'],
+    'api_locales' => ['en', 'es', 'fr', 'ru', 'ar', 'zh', 'ja', 'hi'],
 
     'api_locale_names' => [
         'en' => 'English',
@@ -108,6 +108,7 @@ return [
         'ar' => 'Arabic',
         'zh' => 'Chinese',
         'ja' => 'Japanese',
+        'hi' => 'Hindi',
     ],
 
     /*

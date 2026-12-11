@@ -29,9 +29,10 @@ class BookController extends Controller
                 $pdf = $translation?->book_pdf ?: $englishPdf;
                 $pdfPath = $pdf ? public_path($pdf) : null;
 
+                $image = $translation?->image ?: $item->image;
                 $item->name = $translation?->name ?: $item->name;
                 $item->description = $translation?->description ?: $item->description;
-                $item->image = $item->image ? url($item->image) : null;
+                $item->image = $image ? url($image) : null;
                 $item->pdf_size = $pdfPath && File::exists($pdfPath) ? File::size($pdfPath) : null;
                 $item->book_pdf = $pdf ? url($pdf) : null;
                 $item->pdf_language = $pdf ? ($translation?->book_pdf ? $locale : 'en') : null;

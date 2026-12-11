@@ -37,7 +37,24 @@
                             <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
                         @enderror
                     </div>
-                    <div class="mb-2 col-md-12" dir="ltr">
+                    <div class="mb-2 col-md-6" dir="ltr">
+                        <label class="form-label" for="tr-{{ $locale }}-image">{{ __('Image') }} ({{ __($label) }})</label>
+                        <input class="form-control @error("translation_images.$locale") is-invalid @enderror" type="file"
+                            id="tr-{{ $locale }}-image" name="translation_images[{{ $locale }}]" accept="image/*" />
+                        @error("translation_images.$locale")
+                            <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
+                        @enderror
+                        @if ($translation?->image)
+                            <div class="d-flex align-items-center gap-3 mt-2">
+                                <img src="{{ asset($translation->image) }}" alt="{{ $label }} cover" width="80" class="rounded">
+                                <label class="form-check-label small">
+                                    <input class="form-check-input me-1" type="checkbox" name="remove_translation_image[{{ $locale }}]" value="1">
+                                    {{ __('Remove this image') }}
+                                </label>
+                            </div>
+                        @endif
+                    </div>
+                    <div class="mb-2 col-md-6" dir="ltr">
                         <label class="form-label" for="tr-{{ $locale }}-pdf">{{ __('PDF') }} ({{ __($label) }})</label>
                         <input class="form-control @error("translation_pdfs.$locale") is-invalid @enderror" type="file"
                             id="tr-{{ $locale }}-pdf" name="translation_pdfs[{{ $locale }}]" accept="application/pdf,.pdf" />

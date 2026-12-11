@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Validator;
 
 class BookController extends Controller
 {
-    // Large PDFs load slowly on mobile; keep uploads under 20 MB.
-    private const MAX_PDF_KB = 20480;
+    // Allow translated book PDFs up to 50 MB.
+    private const MAX_PDF_KB = 51200;
 
     /**
      * Display a listing of the resource.
@@ -204,6 +204,7 @@ class BookController extends Controller
                 File::delete(public_path($book->book_pdf));
             }
             foreach ($book->translations as $translation) {
+                $this->deleteFile($translation->image);
                 $this->deleteFile($translation->book_pdf);
             }
             $book->delete();
@@ -247,18 +248,33 @@ class BookController extends Controller
             'translations' => 'nullable|array',
             'translations.*.name' => 'nullable|string|max:255',
             'translations.*.description' => 'nullable|string',
+            'translation_images' => 'nullable|array',
+            'translation_images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max_size',
             'translation_pdfs' => 'nullable|array',
             'translation_pdfs.*' => 'nullable|file|mimes:pdf|max:' . self::MAX_PDF_KB,
         ];
     }
 
-    // Saves the non-English name, description and PDF for each language; empty languages fall back to English.
+    // Saves the non-English name, description, cover image and PDF for each language; empty languages fall back to English.
     private function saveTranslations(Request $request, Book $book): void
     {
         foreach ($this->translationLocales() as $locale) {
             $translation = $book->translations()->firstOrNew(['locale' => $locale]);
             $translation->name = $request->input("translations.$locale.name");
             $translation->description = $request->input("translations.$locale.description");
+
+            if ($request->boolean("remove_translation_image.$locale")) {
+                $this->deleteFile($translation->image);
+                $translation->image = null;
+            }
+
+            if ($request->hasFile("translation_images.$locale")) {
+                $this->deleteFile($translation->image);
+                $file = $request->file("translation_images.$locale");
+                $name = time() . '_' . $locale . '_image.' . $file->getClientOriginalExtension();
+                $file->move(public_path('uploads/books/images'), $name);
+                $translation->image = 'uploads/books/images/' . $name;
+            }
 
             if ($request->boolean("remove_translation_pdf.$locale")) {
                 $this->deleteFile($translation->book_pdf);
@@ -273,7 +289,7 @@ class BookController extends Controller
                 $translation->book_pdf = 'uploads/books/pdfs/' . $name;
             }
 
-            if (!$translation->name && !$translation->description && !$translation->book_pdf) {
+            if (!$translation->name && !$translation->description && !$translation->image && !$translation->book_pdf) {
                 if ($translation->exists) {
                     $translation->delete();
                 }

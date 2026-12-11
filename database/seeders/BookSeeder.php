@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Book;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class BookSeeder extends Seeder
@@ -13,31 +12,68 @@ class BookSeeder extends Seeder
      */
     public function run(): void
     {
+        $locales = ['ar', 'es', 'fr', 'hi', 'ru', 'zh'];
+
         $books = [
             [
                 'name' => 'Luna (Unicorn)',
+                'slug' => 'luna',
                 'image' => 'uploads/books/images/luna.jpeg',
-                'book_pdf' => 'uploads/books/pdfs/luna.pdf'
+                'book_pdf' => 'uploads/books/pdfs/luna.pdf',
+                'translation_image_ext' => 'jpg',
             ],
             [
                 'name' => 'Oscar (Monkey)',
+                'slug' => 'oscar',
                 'image' => 'uploads/books/images/oscar.jpeg',
-                'book_pdf' => 'uploads/books/pdfs/oscar.pdf'
+                'book_pdf' => 'uploads/books/pdfs/oscar.pdf',
+                'translation_image_ext' => 'jpg',
             ],
             [
                 'name' => 'Lily (Fox)',
+                'slug' => 'lily',
                 'image' => 'uploads/books/images/lily.jpeg',
-                'book_pdf' => 'uploads/books/pdfs/lily.pdf'
+                'book_pdf' => 'uploads/books/pdfs/lily.pdf',
+                'translation_image_ext' => 'jpg',
             ],
             [
                 'name' => 'Rocket (Dog)',
+                'slug' => 'rocket',
                 'image' => null,
-                'book_pdf' => 'uploads/books/pdfs/rocket.pdf'
+                'book_pdf' => 'uploads/books/pdfs/rocket.pdf',
+                'translation_image_ext' => null,
+            ],
+            [
+                'name' => 'Daisy',
+                'slug' => 'daisy',
+                'image' => 'uploads/books/images/daisy.jpg',
+                'book_pdf' => 'uploads/books/pdfs/daisy.pdf',
+                'translation_image_ext' => 'png',
             ],
         ];
 
-        foreach ($books as $book) {
-            Book::create($book);
+        foreach ($books as $data) {
+            $book = Book::updateOrCreate(
+                ['name' => $data['name']],
+                [
+                    'image' => $data['image'],
+                    'book_pdf' => $data['book_pdf'],
+                ]
+            );
+
+            foreach ($locales as $locale) {
+                $translationImage = $data['translation_image_ext']
+                    ? "uploads/books/images/{$data['slug']}_{$locale}.{$data['translation_image_ext']}"
+                    : null;
+
+                $book->translations()->updateOrCreate(
+                    ['locale' => $locale],
+                    [
+                        'image' => $translationImage,
+                        'book_pdf' => "uploads/books/pdfs/{$data['slug']}_{$locale}.pdf",
+                    ]
+                );
+            }
         }
     }
 }

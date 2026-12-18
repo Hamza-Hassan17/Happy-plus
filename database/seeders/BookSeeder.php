@@ -50,6 +50,27 @@ class BookSeeder extends Seeder
                 'book_pdf' => 'uploads/books/pdfs/daisy.pdf',
                 'translation_image_ext' => 'png',
             ],
+            [
+                'name' => 'Milo',
+                'slug' => 'milo',
+                'image' => null,
+                'book_pdf' => 'uploads/books/pdfs/milo.pdf',
+                'translation_image_ext' => null,
+            ],
+            [
+                'name' => "Rosie's Ant",
+                'slug' => 'rosie',
+                'image' => null,
+                'book_pdf' => 'uploads/books/pdfs/rosie.pdf',
+                'translation_image_ext' => null,
+            ],
+            [
+                'name' => 'Leo',
+                'slug' => 'leo',
+                'image' => null,
+                'book_pdf' => 'uploads/books/pdfs/leo.pdf',
+                'translation_image_ext' => null,
+            ],
         ];
 
         foreach ($books as $data) {

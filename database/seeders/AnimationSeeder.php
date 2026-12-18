@@ -10,7 +10,7 @@ class AnimationSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     * The video files are not in git; upload them to public/uploads/animations/videos first.
+     * Animation videos are tracked with Git LFS in public/uploads/animations/videos.
      */
     public function run(): void
     {
@@ -20,6 +20,11 @@ class AnimationSeeder extends Seeder
             ['name' => 'Oscar (Dog)', 'video' => 'uploads/animations/videos/oscar-dog.mp4'],
             ['name' => 'Rocket (Dog)', 'video' => 'uploads/animations/videos/rocket-dog.mov'],
             ['name' => 'Luna (Unicorn)', 'video' => 'uploads/animations/videos/unicorn.mp4'],
+            ['name' => 'Luna Spreads Her Magic', 'video' => 'uploads/animations/videos/luna-spreads-her-magic.mp4'],
+            ['name' => "Daisy's Surprise", 'video' => 'uploads/animations/videos/daisys-surprise.mp4'],
+            ['name' => "Rosie's Ants", 'video' => 'uploads/animations/videos/rosies-ants.mp4'],
+            ['name' => 'Milo Makes Things Better', 'video' => 'uploads/animations/videos/milo-makes-things-better.mp4'],
+            ['name' => 'Leo Lends a Hand and Tail', 'video' => 'uploads/animations/videos/leo-lends-a-hand-and-tail.mp4'],
         ];
 
         foreach ($animations as $animation) {

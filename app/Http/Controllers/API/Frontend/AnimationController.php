@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Animation;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -41,15 +42,27 @@ class AnimationController extends Controller
         ], Response::HTTP_OK);
     }
 
-    // Name in the requested language (English fallback); stored paths become full URLs, missing files stay null.
+    // Name and video in the requested language (English fallback); stored paths become full URLs, missing files stay null.
     private function format(Animation $item): Animation
     {
         $locale = app()->getLocale();
-        $item->name = ($locale === 'en' ? null : $item->translation($locale)?->name) ?: $item->name;
+        $translation = $locale === 'en' ? null : $item->translation($locale);
+        $englishVideo = $item->video;
+        $video = $translation?->video ?: $englishVideo;
+        $videoPath = $video ? public_path($video) : null;
+
+        $item->name = $translation?->name ?: $item->name;
         $item->language = $locale;
-        $item->unsetRelation('translations');
         $item->thumbnail = $item->thumbnail ? url($item->thumbnail) : null;
-        $item->video = $item->video ? url($item->video) : null;
+        $item->video_size = $translation?->video
+            ? ($translation->video_size ?: ($videoPath && File::exists($videoPath) ? File::size($videoPath) : null))
+            : ($item->video_size ?: ($videoPath && File::exists($videoPath) ? File::size($videoPath) : null));
+        $item->video = $video ? url($video) : null;
+        $item->video_language = $video ? ($translation?->video ? $locale : 'en') : null;
+        $item->video_languages = collect($englishVideo ? ['en'] : [])
+            ->merge($item->translations->whereNotNull('video')->pluck('locale'))
+            ->values();
+        $item->unsetRelation('translations');
         return $item;
     }
 }

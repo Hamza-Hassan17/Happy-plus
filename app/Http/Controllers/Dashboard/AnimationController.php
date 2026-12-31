@@ -126,9 +126,12 @@ class AnimationController extends Controller
     {
         $this->authorize('delete animation');
         try {
-            $animation = Animation::findOrFail($id);
+            $animation = Animation::with('translations')->findOrFail($id);
             $this->deleteFile($animation->thumbnail);
             $this->deleteFile($animation->video);
+            foreach ($animation->translations as $translation) {
+                $this->deleteFile($translation->video);
+            }
             $animation->delete();
             return redirect()->back()->with('success', 'Animation Deleted Successfully');
         } catch (\Throwable $th) {
@@ -161,20 +164,39 @@ class AnimationController extends Controller
                 . '|file|mimetypes:video/mp4,video/quicktime,video/webm,video/x-m4v|max:' . self::MAX_VIDEO_KB,
             'translations' => 'nullable|array',
             'translations.*.name' => 'nullable|string|max:255',
+            'translation_videos' => 'nullable|array',
+            'translation_videos.*' => 'nullable|file|mimetypes:video/mp4,video/quicktime,video/webm,video/x-m4v|max:' . self::MAX_VIDEO_KB,
         ];
     }
 
-    // Saves the non-English names; languages left empty fall back to English.
+    // Saves the non-English names and videos; languages left empty fall back to English.
     private function saveTranslations(Request $request, Animation $animation): void
     {
         foreach (array_diff(config('app.api_locales'), ['en']) as $locale) {
-            $name = $request->input("translations.$locale.name");
+            $translation = $animation->translations()->firstOrNew(['locale' => $locale]);
+            $translation->name = $request->input("translations.$locale.name");
 
-            if ($name) {
-                $animation->translations()->updateOrCreate(['locale' => $locale], ['name' => $name]);
-            } else {
-                $animation->translations()->where('locale', $locale)->delete();
+            if ($request->boolean("remove_translation_video.$locale")) {
+                $this->deleteFile($translation->video);
+                $translation->video = null;
+                $translation->video_size = null;
             }
+
+            if ($request->hasFile("translation_videos.$locale")) {
+                $this->deleteFile($translation->video);
+                $video = $request->file("translation_videos.$locale");
+                $translation->video_size = $video->getSize();
+                $translation->video = $this->moveUpload($video, self::VIDEO_PATH, $locale . '_video');
+            }
+
+            if (!$translation->name && !$translation->video) {
+                if ($translation->exists) {
+                    $translation->delete();
+                }
+                continue;
+            }
+
+            $translation->save();
         }
     }
 
